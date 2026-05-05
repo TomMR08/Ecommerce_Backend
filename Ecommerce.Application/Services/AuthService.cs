@@ -24,6 +24,17 @@ public class AuthService : IAuthService
 
     public async Task<AuthResponseDto> RegisterAsync(User user, string password, RegisterRequestDto request)
     {
+        var existingUser = await _userRepository.GetByEmailAsync(request.Email);
+
+        if (existingUser is not null)
+        {
+            return new AuthResponseDto
+            {
+                Success = false,
+                Message = "El correo ya está registrado"
+            };
+        }
+
         user.PasswordHash = _passwordHasher.Hash(password);
         user.Role = "Client";
 
@@ -35,7 +46,9 @@ public class AuthService : IAuthService
         {
             Token = token,
             Email = user.Email,
-            Role = user.Role
+            Role = user.Role,
+            Success = true,
+            Message = "Registro exitoso"
         };
     }
 
@@ -43,13 +56,10 @@ public class AuthService : IAuthService
     {
         var user = await _userRepository.GetByEmailAsync(email);
 
-        if (user == null)
+        if (user is null)
         {
             return new AuthResponseDto
             {
-                Token = "",
-                Email = "",
-                Role = "",
                 Success = false,
                 Message = "Usuario no encontrado"
             };
@@ -61,9 +71,6 @@ public class AuthService : IAuthService
         {
             return new AuthResponseDto
             {
-                Token = "",
-                Email = "",
-                Role = "",
                 Success = false,
                 Message = "Contraseña incorrecta"
             };

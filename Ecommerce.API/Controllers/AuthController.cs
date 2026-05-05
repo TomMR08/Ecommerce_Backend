@@ -19,10 +19,10 @@ public class AuthController : BaseApiController
     {
         var user = new User
         {
-            Identification = request.Identification,
             Email = request.Email,
             FirstName = request.FirstName,
-            LastName = request.LastName
+            LastName = request.LastName,
+            Username = request.Email
         };
 
         var result = await _authService.RegisterAsync(user, request.Password, request);
@@ -32,7 +32,7 @@ public class AuthController : BaseApiController
     [HttpPost("login")]
     public async Task<IActionResult> Login([FromBody] LoginRequestDto request)
     {
-        var result = await _authService.LoginAsync(request.Email, request.Password, request);
+        var result = await _authService.LoginAsync(request.Email, request.Password, request );
         return Ok(result);
     }
 }
